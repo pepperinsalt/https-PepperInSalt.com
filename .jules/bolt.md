@@ -1,0 +1,3 @@
+## 2025-03-05 - Avoid Eloquent Memory Aggregation
+**Learning:** In-memory Eloquent Collection aggregation operations (like `->get()->avg()`) can pull many rows into application memory, impacting performance on large datasets. Laravel's Eloquent queries can handle this directly via `->selectRaw('AVG(...)')`.
+**Action:** Use database-level aggregations (`->avg()`, `->selectRaw(...)`) whenever calculating statistics across multiple records rather than fetching the collection and using PHP collection methods.
