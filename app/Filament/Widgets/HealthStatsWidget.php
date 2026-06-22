@@ -13,9 +13,15 @@ class HealthStatsWidget extends BaseWidget
     protected function getStats(): array
     {
         $latest = HealthRecord::orderByDesc('recorded_date')->first();
-        $weekAgo = HealthRecord::where('recorded_date', '>=', now()->subDays(7))->get();
-        $avgSteps = $weekAgo->avg('steps');
-        $avgSleep = $weekAgo->avg('sleep_hours');
+
+        // ⚡ Bolt: Use database-level aggregations instead of in-memory Eloquent collection aggregations
+        // Expected impact: Prevents memory exhaustion and O(n) memory scaling by moving calculation to the database
+        $weeklyAverages = HealthRecord::where('recorded_date', '>=', now()->subDays(7))
+            ->selectRaw('AVG(steps) as avg_steps, AVG(sleep_hours) as avg_sleep')
+            ->first();
+
+        $avgSteps = $weeklyAverages?->avg_steps;
+        $avgSleep = $weeklyAverages?->avg_sleep;
 
         return [
             Stat::make('Steps (7-day avg)', $avgSteps ? number_format($avgSteps) : '—')

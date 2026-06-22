@@ -1,0 +1,3 @@
+## 2024-05-15 - In-memory vs Database Aggregations
+**Learning:** Found a critical performance bottleneck in `app/Filament/Widgets/HealthStatsWidget.php` where in-memory Eloquent collection aggregations (`->get()->avg()`) were used instead of database-level aggregations (`->selectRaw('AVG(...)')`). This causes memory usage to scale O(n) with the number of records, leading to potential memory exhaustion.
+**Action:** Always prefer database-level aggregations (`->avg()`, `->selectRaw()`, etc.) over fetching large collections and aggregating in memory, especially for widgets displaying data over time.
