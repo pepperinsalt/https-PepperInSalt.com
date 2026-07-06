@@ -1,0 +1,3 @@
+## 2024-07-06 - Memory Efficiency with Eloquent Aggregations
+**Learning:** In Laravel/Eloquent, performing aggregations like `avg()` on a Collection (e.g., `->get()->avg()`) after fetching all records with `get()` is highly inefficient, especially for large datasets. It loads all records into memory.
+**Action:** Use database-level aggregations directly on the query builder (e.g., `->avg()`) to let the database handle the computation and return only the result, saving memory and processing time. When performing multiple database-level aggregations on the same query builder instance, use `(clone $query)` to avoid mutating the base query instance.
